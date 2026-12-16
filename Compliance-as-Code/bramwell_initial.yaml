@@ -1,0 +1,67 @@
+vendor_profile:
+  review_id: "TPRM-2026-041"
+  vendor_name: "Bramwell People Analytics, Inc."
+  stage: "initial_intake"
+  annual_contract_value_usd: 84000
+  data_subjects:
+    total_employees: 1200
+    eu_eea_employees: 350
+    uk_employees: 45
+    swiss_employees: 15
+  hosting_region: "us-east-1"
+  ai_use_case:
+    domain: "employment_worker_management"
+    capability: "individual_profiling_or_scoring"
+    claims_article_6_3_exemption: true
+
+inherent_risk_scores:
+  data_sensitivity_privacy: 5
+  ai_algorithmic_impact: 5
+  integration_iam_blast_radius: 4
+  fourth_party_subprocessor_chain: 4
+  business_continuity_availability: 2
+
+residual_risk_scores: null
+
+evidence_posture:
+  assurance:
+    soc2_type2_with_bridge: true
+    iso27001_soa_covers_llm_pipeline: false
+    pentest_bola_retest_verified: false
+  application_controls:
+    sso_enabled: true
+    session_timeout_minutes: 30
+    object_level_authz_enforced: false
+    granular_rbac_admin_hr_separation: false
+    encryption_at_rest: "AES_256"
+    logical_tenant_isolation: true
+    audit_retention_days: 365
+    immutable_logs: true
+    log_sensitive_profile_views_and_exports: false
+  hris_iam:
+    oauth_secret_rotation_days: 365
+    termination_revocation_sla_hours: null
+    least_privilege_field_allowlist: false
+    ingests_raw_payroll_or_special_category: false
+  privacy_dpa:
+    prohibit_customer_data_model_training: false
+    subprocessor_advance_notice_days: 10
+    subprocessor_objection_and_refund_right: false
+    subprocessor_flow_down_liability: false
+    post_termination_deletion_days: 90
+    encrypted_backup_purge_days: 180
+    breach_notification_hours: 72
+  transfers:
+    eu_sccs_module_2_executed: false
+    signed_tia_completed: false
+    uk_idta_executed: false
+    swiss_fadp_executed: false
+  fourth_party_llm:
+    named_legal_entity_disclosed: false
+    contractual_zero_data_retention: false
+    zero_inference_training_lock: false
+  ai_governance:
+    solely_automated_decisions_prohibited: false
+    human_in_the_loop_hr_sop: false
+    worker_transparency_notice: false
+  customer_cuecs_confirmed: []
