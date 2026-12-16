@@ -8,7 +8,7 @@ An applied Governance, Risk, and Compliance (GRC) repository translating **EU AI
 
 ### Repository Architecture
 * [`/Case_Studies`](./Case_Studies) *(Active)* — End-to-end TPRM, AI governance, and technical vulnerability audit case studies.
-* [`/Compliance-as-Code`](./Compliance-as-Code) *(In Progress)* — Machine-readable YAML/JSON policy guardrails enforcing TPRM tiering and AI intake gates.
+* [`/Compliance-as-Code`](./Compliance-as-Code) *(Active)* — Declarative YAML policy rules (`v2.0.0`) and Python evaluation engine enforcing TPRM risk tiering, GDPR DPA/transfer gates, and EU AI Act Annex III controls.
 * [`/Logic_Maps`](./Logic_Maps) *(Baseline)* — Regulatory obligations mapped into structured decision trees and system data flows.
 * [`/System_Architecture`](./System_Architecture) *(Baseline)* — Technical security blueprints and identity/infrastructure control evaluations.
 
