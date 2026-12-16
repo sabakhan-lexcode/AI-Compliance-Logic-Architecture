@@ -1,0 +1,104 @@
+# Governance-as-Code: Enterprise TPRM & AI Compliance Policy (v2.0.0)
+# Maps EU AI Act, GDPR, SOC 2 Type II, and ISO/IEC 27001:2022 obligations
+# into deterministic pre-procurement gates and runtime technical guardrails.
+
+metadata:
+  policy_id: "POL-TPRM-AI-2026"
+  version: "2.0.0"
+  effective_date: "2026-08-02"
+  framework_alignment:
+    - "EU_AI_Act_Reg_2024_1689_Annex_III_Sec_4b"
+    - "EU_AI_Act_Art_6_3_Art_14_Art_26_Art_50"
+    - "GDPR_Art_22_Art_28_Art_32_Art_33_Art_46"
+    - "ISO_IEC_27001_2022_A5_A8"
+    - "SOC_2_Type_II_CC6_CC7"
+
+risk_tiering:
+  scale_min: 1.0
+  scale_max: 5.0
+  domain_weights:
+    data_sensitivity_privacy: 0.20
+    ai_algorithmic_impact: 0.20
+    integration_iam_blast_radius: 0.20
+    fourth_party_subprocessor_chain: 0.20
+    business_continuity_availability: 0.20
+  tiers:
+    tier_1_critical:
+      min_score: 3.5
+      max_cure_window_days: 30
+      requires_executive_decision_memo: true
+      requires_soc2_type2_with_bridge: true
+      requires_iso27001_soa_scope_check: true
+      requires_pentest_retest_closure: true
+    tier_2_high:
+      min_score: 2.5
+      max_cure_window_days: 45
+      requires_executive_decision_memo: false
+      requires_soc2_type2_with_bridge: true
+    tier_3_moderate:
+      min_score: 1.5
+      max_cure_window_days: 60
+      requires_executive_decision_memo: false
+
+baseline_application_guardrails:
+  # Preserves baseline controls mapped to IDOR & Session Timeout audit findings
+  access_control:
+    require_sso: true
+    supported_protocols: ["SAML_2.0", "OIDC"]
+    session_timeout_minutes_max: 30
+    enforce_object_level_authz: true        # Prevents BOLA/IDOR (SEC-04)
+    granular_rbac_admin_hr_separation: true # Least-privilege role split (SEC-03)
+  cryptography_and_isolation:
+    encryption_in_transit_min: "TLS_1.2"
+    encryption_at_rest: "AES_256"
+    require_logical_tenant_isolation: true
+  audit_logging:
+    audit_retention_days_min: 365
+    immutable_logs_required: true
+    log_sensitive_profile_views_and_exports: true # (SEC-03)
+
+hris_and_iam_integration_gates:
+  oauth_secret_rotation_days_max: 90        # (SEC-02)
+  termination_revocation_sla_hours_max: 24  # (SEC-02)
+  least_privilege_field_allowlist: true
+  prohibit_raw_payroll_or_special_category_ingestion: true
+  customer_cuecs_required:
+    - "entra_id_phishing_resistant_mfa"
+    - "dedicated_workday_isu_scoped_fields"
+    - "quarterly_90_day_access_review"
+
+privacy_and_cross_border_transfers:
+  dpa_redlines:
+    prohibit_customer_data_model_training: true   # GDPR Art. 28(3)(a)
+    subprocessor_advance_notice_days_min: 30      # GDPR Art. 28(2)
+    subprocessor_objection_and_refund_right: true # GDPR Art. 28(2)
+    subprocessor_flow_down_liability: true        # GDPR Art. 28(4)
+    post_termination_deletion_days_max: 30        # GDPR Art. 28(3)(g)
+    encrypted_backup_purge_days_max: 90
+    breach_notification_hours_max: 36             # GDPR Art. 33
+  international_transfers:
+    sovereign_eu_regions: ["eu-west-1", "eu-central-1"]
+    non_eu_transfer_requirements:
+      eu_eea_data_subjects:
+        require_eu_sccs_module_2: true            # GDPR Art. 46(2)(c)
+        require_signed_tia: true
+      uk_data_subjects:
+        require_uk_idta: true
+      swiss_data_subjects:
+        require_swiss_fadp_addendum: true
+  fourth_party_llm_subprocessors:
+    require_named_legal_entity_disclosure: true   # (SEC-01)
+    require_contractual_zero_data_retention: true # (SEC-01)
+    require_zero_inference_training_lock: true    # (SEC-01)
+
+eu_ai_act_and_automated_decision_gates:
+  high_risk_employment_rule:
+    trigger_domain: "employment_worker_management"
+    trigger_capability: "individual_profiling_or_scoring"
+    classification: "HIGH_RISK_ANNEX_III_SEC_4B"
+    article_6_3_preparatory_exemption_allowed: false
+    enforceable_since: "2026-08-02"             # Reg. (EU) 2024/1689 Art. 113
+    mandatory_controls:
+      prohibit_solely_automated_employment_decisions: true # GDPR Art. 22 & AI Act Art. 14
+      require_human_in_the_loop_hr_sop: true               # EU AI Act Art. 14
+      require_worker_transparency_notice: true             # EU AI Act Art. 50 & Art. 26(7)
