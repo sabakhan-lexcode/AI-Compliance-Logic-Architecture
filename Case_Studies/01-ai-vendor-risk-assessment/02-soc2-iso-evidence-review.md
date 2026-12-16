@@ -4,36 +4,44 @@
 | :--- | :--- |
 | **Target Vendor** | Bramwell People Analytics, Inc. (Delaware C-Corp) |
 | **Review ID** | TPRM-2026-041-SEC |
-| **Artifacts Reviewed** | SOC 2 Type II Report (10-month audit window), ISO/IEC 27001:2022 Certificate, Pen-Test Summary (7 months old), Subprocessor & Architecture Brief |
+| **Artifacts Reviewed** | SOC 2 Type II Report (10-month audit window + Bridge Letter), ISO/IEC 27001:2022 Certificate & Statement of Applicability (SoA), External Pen-Test Summary (7 months old), Subprocessor & Architecture Brief |
 | **Overall Control Rating** | **Deficient — Conditional Remediation Required** |
 
 ---
 
-## 1. Control Findings & Gap Analysis
-
-### Finding SEC-01 (High): Unvetted Fourth-Party LLM Subprocessor & Retention Ambiguity
-* **Observation:** Bramwell People Analytics routes HR review summaries through an external commercial LLM API hosted in the United States. The vendor's subprocessor disclosure names a broad "AI Model Inference Provider" without naming the specific entity or contractually confirming a Zero Data Retention (ZDR) / non-training commitment on the specific API tier used.
-* **Risk:** Employee compensation context and free-text performance notes could be retained in third-party logs or used for model improvement outside our organizational boundary.
-* **Required Remediation:** Execute a binding addendum confirming ZDR/no-training on the production endpoint and naming the exact subprocessor prior to transmitting live HR data.
-
-### Finding SEC-02 (High): Missing Offboarding / Token Revocation SLA on HRIS Integration
-* **Observation:** The Workday-to-Bramwell integration uses a long-lived OAuth client secret with broad read access to employee records, and the vendor's technical documentation does not define a hard SLA for rotating credentials or revoking access upon contract termination or offboarding.
-* **Risk:** A compromised or stale integration secret leaves a persistent read path into sensitive employee records even after relationship changes.
-* **Required Remediation:** Enforce 90-day credential rotation, least-privilege field scoping (excluding unrestricted raw HR dumps where only specific fields are needed), and a maximum 24-hour credential/tenant revocation SLA upon termination.
-
-### Finding SEC-03 (Medium): Incomplete Role-Based Access Control (RBAC) & Audit Logging Detail
-* **Observation:** Bramwell supports SSO via Microsoft Entra ID, which is positive, but internal administrative roles inside the application lack granular separation between HR business partners and system administrators, and exportable audit logs do not capture individual view/export events of sensitive employee profiles.
-* **Risk:** Over-broad internal access or unlogged bulk profile views complicate investigation if an insider or compromised account accesses HR data.
-* **Required Remediation:** Map Entra ID groups to distinct least-privilege roles and enable immutable audit logging for profile views, score exports, and configuration changes.
-
-### Finding SEC-04 (Low): Unverified Remediation Status on One Medium Pen-Test Item
-* **Observation:** The penetration test summary (completed 7 months ago) notes one medium-severity API authorization issue and states remediation was "in progress," without retest confirmation attached to the initial evidence pack.
-* **Risk:** An unverified authorization weakness on an ingestion endpoint could allow improper tenant or record access.
-* **Required Remediation:** Provide written confirmation or retest evidence that the medium-severity authorization item is closed before production go-live.
+## 1. Assurance Scope & Baseline Verification
+* **SOC 2 Type II Coverage:** Unqualified opinion covering a 10-month initial Type II observation window (Security and Availability Trust Services Criteria; **Confidentiality** criteria omitted), supported by a signed management bridge letter covering the subsequent period.
+* **ISO/IEC 27001:2022 Alignment:** Valid accredited certificate covering core SaaS infrastructure on `AWS us-east-1`; however, the Statement of Applicability (SoA) does not explicitly document third-party LLM API governance controls.
+* **Verified Technical Baseline:** Enforces TLS 1.2+ in transit, AES-256 encryption at rest with logical `tenant_id` database isolation, SAML 2.0/OIDC Single Sign-On (SSO) via Microsoft Entra ID, and annual third-party penetration testing.
 
 ---
 
-## 2. Summary of Verified Strengths
-* Encryption in transit (TLS 1.2+) and encryption at rest (AES-256) are documented across primary storage.
-* SAML/OIDC Single Sign-On integration is supported, allowing centralized identity enforcement and rapid deprovisioning via Microsoft Entra ID.
-* Annual penetration testing is practiced rather than skipped entirely.
+## 2. Material Control Findings & Gap Analysis
+
+### Finding SEC-01 (High): Unvetted Fourth-Party LLM Subprocessor & Retention Ambiguity
+* **Observation:** Bramwell People Analytics routes employee review text through an external commercial LLM API hosted in the United States. The subprocessor disclosure lists a generic "AI Model Inference Provider" without naming the legal entity or providing contractual proof of a **Zero Data Retention (ZDR)** and non-training configuration on the production API tier.
+* **Risk:** Employee compensation context and free-text performance evaluations could be retained in third-party inference logs or used for model fine-tuning outside our organizational control boundary.
+* **Required Remediation:** Disclose the exact legal subprocessor entity and execute a binding addendum confirming ZDR and zero model training on the production API endpoint prior to ingesting live HR data.
+
+### Finding SEC-02 (High): Missing Offboarding & Token Revocation SLA on HRIS Integration
+* **Observation:** The Workday-to-Bramwell connector relies on a long-lived OAuth client secret scoped to broad employee record endpoints, and Bramwell's security documentation lacks a binding SLA for secret rotation or token revocation upon contract termination.
+* **Risk:** A leaked or stale OAuth secret maintains an unmonitored read path into sensitive Workday HR records after offboarding or contract expiration.
+* **Required Remediation:** Enforce 90-day OAuth credential rotation, restrict API scopes to minimum required employee attributes (excluding raw payroll/tax fields), and commit to a hard 24-hour credential and tenant-purge SLA upon termination.
+
+### Finding SEC-03 (Medium): Coarse Internal RBAC & Missing Read/Export Audit Logs
+* **Observation:** While Bramwell supports SAML/OIDC SSO via Microsoft Entra ID, internal application permissions lack granular separation between HR business partners and platform administrators, and exportable audit logs do not record individual profile views or bulk score exports.
+* **Risk:** Over-privileged internal accounts or unlogged bulk exports impair forensic attribution in the event of unauthorized insider access or session hijacking.
+* **Required Remediation:** Map Entra ID security groups to distinct least-privilege roles and enable immutable, exportable audit logs capturing profile views, score exports, and permission changes.
+
+### Finding SEC-04 (Medium): Unverified Closure of API Authorization Defect in Pen-Test Report
+* **Observation:** The independent penetration test summary (completed 7 months ago) identifies one medium-severity API authorization defect (improper object-level access validation) marked as "remediation in progress," with no follow-up retest attestation included in the evidence package.
+* **Risk:** An unverified Broken Object Level Authorization (BOLA) flaw on an API endpoint could allow cross-tenant or unauthorized record retrieval.
+* **Required Remediation:** Deliver formal third-party retest verification confirming closure of the API authorization finding prior to production go-live.
+
+---
+
+## 3. Complementary User Entity Controls (CUECs) Assigned to Customer
+To rely on Bramwell's SOC 2 control environment, our internal IAM and People Operations teams must enforce:
+1. **Entra ID Conditional Access:** Mandate phishing-resistant MFA and block legacy authentication protocols for all users accessing Bramwell via SSO.
+2. **Workday Integration Least Privilege:** Configure a dedicated Workday Integration System User (ISU) restricted strictly to approved employee fields and active EU/global scope boundaries.
+3. **Quarterly Access Reviews:** Audit Entra ID role assignments every 90 days to revoke access for transferred or departed HR personnel.
